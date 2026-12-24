@@ -1,0 +1,5 @@
+[
+  { "id": "skylark", "name": "Skylark", "roots": ["C:\\work\\games\\Skylark", "C:\\work\\games\\Shared-Assets"] },
+  { "id": "gridspace", "name": "gridspace", "roots": ["C:\\work\\tools\\gridspace"] },
+  { "id": "website", "name": "Website", "roots": ["C:\\work\\web\\site"] }
+]

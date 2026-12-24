@@ -1,0 +1,21 @@
+{
+  "id": "crawl-1",
+  "to": "codex",
+  "kind": "job",
+  "cwd": "C:\\work\\games\\Skylark",
+  "sandbox": "workspace-write",
+  "created": "2026-12-14T02:00:00Z",
+  "project": "skylark",
+  "lead": "s-live",
+  "title": "Side crawl, round 1",
+  "turn": 2,
+  "session": "01a27251-09e3-7c00-94d8-9b311c31b18c",
+  "state": "running",
+  "status": null,
+  "pid": 28576,
+  "started": "2026-12-14T02:30:00Z",
+  "artifacts": [
+    { "path": "C:\\work\\games\\Skylark\\Saved\\crawl-front.png", "turn": 1 },
+    { "path": "C:\\work\\games\\Skylark\\Saved\\walk.MP4", "turn": 2 }
+  ]
+}

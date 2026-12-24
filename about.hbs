@@ -1,0 +1,15 @@
+gridspace includes the open-source software listed below.
+
+{{#each licenses}}
+================================================================================
+{{{name}}}
+
+Used by:
+{{#each used_by}}
+{{#if (ne crate.name "gridspace")}}  - {{{crate.name}}} {{{crate.version}}}{{#if crate.repository}} ({{{crate.repository}}}){{/if}}
+{{/if}}
+{{/each}}
+
+{{{text}}}
+
+{{/each}}

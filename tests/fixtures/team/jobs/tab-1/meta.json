@@ -1,0 +1,16 @@
+{
+  "id": "tab-1",
+  "to": "codex",
+  "kind": "job",
+  "cwd": "C:\\work\\tools\\gridspace",
+  "sandbox": "workspace-write",
+  "created": "2026-12-14T01:00:00Z",
+  "project": "gridspace",
+  "lead": null,
+  "title": "Team tab icons",
+  "turn": 1,
+  "state": "failed",
+  "status": "error",
+  "exit": "ECHO is off.",
+  "artifacts": []
+}

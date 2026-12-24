@@ -1,0 +1,45 @@
+[package]
+name = "gridspace"
+version = "0.1.0"
+edition = "2021"
+description = "Lightweight Windows workspace for running Claude Code / Codex agents in a pane grid."
+license-file = "LICENSE"
+repository = "https://github.com/EmotionalVirus/gridspace"
+publish = false
+
+[dependencies]
+iced = { version = "0.14.0", features = ["tokio", "image"] }
+iced_term = { path = "vendor/iced_term" }
+png = "0.17"
+# Team tab thumbnails, decoded off the UI thread (same version iced uses).
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
+tokio = { version = "1", features = ["time", "net", "io-util", "rt"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rfd = "0.15"
+open = "5"
+windows = { version = "0.62", features = [
+    "UI_Notifications", "Data_Xml_Dom", "Foundation",
+    "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading",
+] }
+windows-registry = "0.6"
+uds_windows = "1.2"
+async-io = "2"
+async-tungstenite = "0.35"
+futures-lite = "2"
+
+[workspace]
+members = ["vendor/iced_term"]
+
+[build-dependencies]
+embed-resource = "3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+panic = "abort"
+
+[profile.dev.package."*"]
+opt-level = 2

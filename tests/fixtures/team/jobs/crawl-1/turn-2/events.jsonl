@@ -1,0 +1,20 @@
+{"type":"thread.started","thread_id":"01a27251-09e3-7c00-94d8-9b311c31b18c"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"reasoning","text":"**Planning the crawl keys**\n\nI will look at the rig first."}}
+{"type":"item.started","item":{"id":"item_1","type":"command_execution","command":"\"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -Command 'git status --short'","aggregated_output":"","exit_code":null,"status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_1","type":"command_execution","command":"\"C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\" -Command 'git status --short'","aggregated_output":" M Rig.blend\n","exit_code":0,"status":"completed"}}
+{"type":"item.completed","item":{"id":"item_2","type":"file_change","changes":[{"path":"C:\\work\\games\\Skylark\\Anim\\crawl.py","kind":"add"},{"path":"C:\\work\\games\\Skylark\\Anim\\rig.py","kind":"update"}],"status":"completed"}}
+{"type":"item.started","item":{"id":"item_3","type":"mcp_tool_call","server":"blender","tool":"render","status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_3","type":"mcp_tool_call","server":"blender","tool":"render","status":"completed"}}
+{"type":"item.completed","item":{"id":"item_4","type":"web_search","query":"quadruped crawl cycle reference"}}
+{"type":"item.started","item":{"id":"item_5","type":"todo_list","items":[{"text":"Block the keys","completed":true},{"text":"Polish the elbow","completed":false},{"text":"Render","completed":false}]}}
+{"type":"item.updated","item":{"id":"item_5","type":"todo_list","items":[{"text":"Block the keys","completed":true},{"text":"Polish the elbow","completed":true},{"text":"Render","completed":false}]}}
+{"type":"item.completed","item":{"id":"item_6","type":"error","message":"render timed out once, retrying"}}
+
+{"type":"item.completed","item":{"id":"item_7","type":"agent_message","text":"\nSTATUS: done\nWHAT I DID: keyed the crawl"}}
+{"type":"item.completed","item":{"id":"item_8","type":"image_view","path":"C:\\x.png"}}
+{"type":"session.compacted","note":"unknown top-level type"}
+{"type":"turn.completed","usage":{"input_tokens":24763,"cached_input_tokens":24448,"output_tokens":1222,"reasoning_output_tokens":300}}
+{"type":"turn.failed","error":{"message":"Your access token could not be refreshed."}}
+{"type":"error","message":"stream closed"}
+{"type":"item.completed","item":{"id":"item_9","type":"agent_mes

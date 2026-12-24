@@ -1,0 +1,16 @@
+{
+  "id": "old-1",
+  "to": "codex",
+  "kind": "job",
+  "cwd": "c:/work/tools/gridspace-team/src",
+  "sandbox": "workspace-write",
+  "created": "2026-12-14 02:10:41Z",
+  "turn": 1,
+  "session": "01a27251-09e3-7c00-94d8-9b311c31b18d",
+  "state": "ended",
+  "pid": 28577,
+  "started": "2026-12-14 02:10:41Z",
+  "exit": "0",
+  "status": "done",
+  "ended": "2026-12-14 02:15:54Z"
+}

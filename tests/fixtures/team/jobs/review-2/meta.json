@@ -1,0 +1,19 @@
+{
+  "id": "review-2",
+  "to": "codex",
+  "kind": "review",
+  "cwd": "C:\\work\\games\\Skylark",
+  "sandbox": "read-only",
+  "created": "2026-12-14T04:00:00Z",
+  "project": "skylark",
+  "lead": "s-live",
+  "title": "Review the crawl rig",
+  "turn": 1,
+  "state": "ended",
+  "status": "done",
+  "pid": 4100,
+  "started": "2026-12-14T04:00:01Z",
+  "ended": "2026-12-14T04:09:00Z",
+  "exit": 0,
+  "artifacts": []
+}
