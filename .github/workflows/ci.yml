@@ -21,7 +21,12 @@ jobs:
           rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal
           rustup default stable-x86_64-pc-windows-gnu
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test --release --locked --workspace
+        with:
+          # The second is package.ps1's own build folder.
+          workspaces: |
+            . -> target
+            . -> out/release-build
+      - run: cargo test --locked --workspace
       - name: Build and package
         shell: pwsh
         run: ./scripts/package.ps1
