@@ -11,7 +11,8 @@
 //!   --team-dir PATH     read the Team tab from this folder (docs/team-tab.md)
 //!   --team, --team-job ID, --team-project ID
 //!                       show the Team tab, a Codex job or a project at start
-//!   --config PATH       use this config file instead of %APPDATA%\gridspace
+//!   --config PATH       use this config file instead of %APPDATA%\gridspace; the
+//!                       hook files go in a `hooks` folder next to it
 //!   --cwd PATH          one temporary workspace in PATH (config not saved)
 //!   --panes N           panes in the first workspace (config not saved)
 //!   --auto NAME|none    preset auto-started in new panes (config not saved)
@@ -522,7 +523,13 @@ impl App {
             }
         }
 
-        let hooks = match hooks::prepare() {
+        // A run with its own config keeps its hook files next to it: a test of
+        // this build must not change what an installed gridspace's panes read.
+        let hook_dir = match &opts.config {
+            Some(_) => config_path.with_file_name("hooks"),
+            None => hooks::data_dir(),
+        };
+        let hooks = match hooks::prepare(&hook_dir) {
             Ok(h) => {
                 if h.hook_exe.is_none() {
                     notice.get_or_insert_with(|| {
@@ -1464,8 +1471,10 @@ impl App {
                 }
                 match p.term.handle(iced_term::Command::ProxyToBackend(cmd)) {
                     iced_term::actions::Action::ChangeTitle(t) => {
-                        if let Some(cwd) = t.strip_prefix(hooks::IDLE_TITLE) {
-                            p.back_at_prompt(cwd);
+                        if let Some((number, cwd)) = hooks::prompt_marker(&t) {
+                            if !p.back_at_prompt(number, cwd) {
+                                return Task::none();
+                            }
                             self.codex.forget(id);
                             // Relative paths in the text resolve from here.
                             p.term.handle(iced_term::Command::ProxyToBackend(iced_term::BackendCommand::SetCwd(cwd.into())));

@@ -8,8 +8,10 @@ At startup gridspace writes `%LOCALAPPDATA%\gridspace\claude-hooks.json` and
 - wraps `claude` so it starts with `--settings claude-hooks.json`. Those hooks run
   `gridspace-hook.exe` and **merge with your own hooks**; `~/.claude/settings.json` is
   never edited, and Claude started outside gridspace is unaffected;
-- sets the console title to `gridspace-idle|<folder>` at each prompt, so gridspace knows
-  the pane is back at its shell (that is when a queued launch is typed).
+- sets the console title to `gridspace-idle|<number>|<folder>` at each prompt, so gridspace
+  knows the pane is back at its shell (that is when a queued launch is typed). The number
+  goes up at each prompt. PowerShell puts the last title back after every program it runs,
+  so a marker with a number gridspace has already seen means a command is still going.
 
 Notifications: an unpackaged program needs a registered app id to show them. At the first
 notification gridspace registers `EmotionalVirus.gridspace` under
@@ -113,6 +115,13 @@ gridspace forces wgpu's DX12 backend (`WGPU_BACKEND` overrides it), since the de
 | 4 panes full of text with a spinner each (`scripts\perf_run.ps1`) | ~137 MB | 7-10% of one core |
 | Software renderer (`ICED_BACKEND=tiny-skia`) | ~60 MB | a full core under load |
 
+## Console host
+
+Windows connects a terminal to the programs in it through a console host (ConPTY). gridspace ships the one from
+Windows Terminal (`conpty.dll` and `OpenConsole.exe`, next to `gridspace.exe`) instead of using the one built into
+Windows, which can lose the line break after a row that fills the pane's width. Making the pane wider then glued such
+rows together. Without the two files gridspace uses the built-in one.
+
 ## Code layout
 
 - `src/main.rs` - app: workspaces, panes, top bar, sidebar, inbox, shortcuts, test flags
@@ -129,3 +138,4 @@ gridspace forces wgpu's DX12 backend (`WGPU_BACKEND` overrides it), since the de
 - `src/codex.rs` - Codex hook events
 - `src/team.rs`, `src/team_view.rs` - the Team tab: reading its folder, drawing it
 - `vendor/iced_term/` - the terminal widget, patched; see [VENDORED.md](../VENDORED.md)
+- `vendor/conpty/` - Microsoft's console host, copied next to the exe by `build.rs`

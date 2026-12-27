@@ -7,7 +7,8 @@
 #    hook reaches the app ("ready"); the Settings page saves edits made
 #    through its own messages; find in a pane lands on the right match; Codex
 #    hook inputs fed to gridspace-hook --codex in two panes reach working ->
-#    needs you -> done, with Codex wording in the toast text.
+#    needs you -> done, with Codex wording in the toast text; rows that fill a
+#    narrow pane stay apart when it gets wider.
 #    -Full also runs the real Codex preset through ready -> working -> done.
 #    In Claude, one tiny prompt (two lines, joined with Shift+Enter's keys)
 #    reaches "done" as ONE prompt, its status line reports cost/tokens/plan
@@ -50,6 +51,10 @@ $foreign = $dlls | Where-Object { $_ -match "^(libgcc|libstdc|libwinpthread|vcru
 Add-Result "standalone exe" (-not $foreign) $(if ($foreign) { "needs $($foreign -join ', ')" } else { "$($dlls.Count) Windows DLLs only" })
 Add-Result "hook program built" (Test-Path (Join-Path $root "target\release\gridspace-hook.exe")) "gridspace-hook.exe"
 Add-Result "Codex launcher built" (Test-Path (Join-Path $root "target\release\gridspace-codex.exe")) "gridspace-codex.exe"
+$signed = @("conpty.dll", "OpenConsole.exe" | Where-Object {
+    $s = Get-AuthenticodeSignature (Join-Path $root "target\release\$_")
+    $s.Status -eq "Valid" -and $s.SignerCertificate.Subject -match "^CN=Microsoft Corporation," })
+Add-Result "bundled console host" ($signed.Count -eq 2) "signed by Microsoft: $($signed -join ', ')"
 
 # 4
 New-Item -ItemType Directory -Force out | Out-Null
@@ -128,6 +133,16 @@ Add-Result "theme + folded sidebar" $ok "Light pane $inPane, x=60 $nearSide, sid
 # the UI thread 300 ms. Before the fix the app died at the first close (3/3 runs).
 $d = Invoke-Hidden "check_close" @("--auto", "none", "--churn", "11", "--close-stall", "300", "--shot-after", "15000") 1
 Add-Result "closing panes keeps the app" ($d -match "churn: 6 panes closed") "$(($d -split "`n") | Select-String '^churn:' | Select-Object -First 1)$(if (-not $d) { 'app gone: no dump' })"
+
+# Rows that fill the pane's width stay separate rows when the pane gets wider.
+# Windows' own console host drops the line break after such a row when the row
+# below it was drawn first, as Claude does all the time, so the two were glued
+# together. The bundled one (vendor\conpty) does not. Pane 2 draws them, then
+# pane 1 closes and pane 2 takes its space.
+$exec = "1=`$e=[char]27; `$w=[Console]::WindowWidth; cls; [Console]::Write([char]10+'  lower row'+[char]13+`$e+'[1A'+'upper row'.PadRight(`$w)); sleep 60"
+$d = Invoke-Hidden "check_widen" @("--auto", "none", "--exec", $exec, "--exec-delay", "4000", "--close-at", "8000", "--shot-after", "11000") 2
+$rows = @(($d -split "`n") | Select-String "(upper|lower) row" | ForEach-Object { "$_".Trim() })
+Add-Result "wider pane keeps rows apart" (($d -match "churn: 1 panes closed") -and ($rows -join "|") -eq "upper row|lower row") ($rows -join " | ")
 
 # Links and paths in pane text: what a click on each would open (--no-open:
 # nothing is started). Plain words open nothing.

@@ -122,3 +122,20 @@ Local patches (each marked `gridspace patch` in the code):
     scrolls 1-10 lines (by distance) every 40 ms, kept going with timed redraws, and the
     selection follows (wheel + drag reports for a program that reads the mouse). Unit test
     `autoscroll_scrolls_then_moves_the_drag`. Leaving the pane also clears its link underline.
+
+## vendor/conpty
+
+- `conpty.dll` and `OpenConsole.exe` (x64): Microsoft's console host from Windows Terminal, unmodified and signed by
+  Microsoft. Source: https://github.com/microsoft/terminal
+- From the NuGet package `Microsoft.Windows.Console.ConPTY` 1.25.261218001
+  (`runtimes/win-x64/native/conpty.dll`, `build/native/runtimes/x64/OpenConsole.exe`).
+- License: MIT, copyright Microsoft Corporation. Kept in `vendor/conpty/LICENSE`.
+- SHA-256: `conpty.dll` `0942fb3251d93a0da10fdb14a67addd841ed884fa2e3198edebcf11a226d6a12`,
+  `OpenConsole.exe` `df8593637a0609b291633c5652bdf887b3d7375c2e68194f56a6593525744980`.
+
+`build.rs` copies both next to `gridspace.exe`, and alacritty_terminal uses a `conpty.dll` it finds there instead of the
+console host built into Windows. The built-in one (seen in 10.0.26100) redraws the screen itself. When a program draws a
+row that fills the width after the row below it, both reach the terminal without a line break between them, so the
+terminal takes them for one wrapped line and joins them when the pane gets wider. Claude Code draws like that all the
+time: 43 KB of its output replayed in a 43-column terminal gave 25 rows wrongly marked as wrapped, and none with this
+version. Check: `check.ps1` "wider pane keeps rows apart".

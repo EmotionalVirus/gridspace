@@ -40,7 +40,7 @@ foreach ($exe in "gridspace.exe", "gridspace-hook.exe", "gridspace-codex.exe") {
     }
     Copy-Item $src $dir
 }
-Copy-Item scripts\install.ps1, README.md, LICENSE $dir
+Copy-Item scripts\install.ps1, README.md, LICENSE, vendor\conpty\conpty.dll, vendor\conpty\OpenConsole.exe $dir
 
 if (-not (Get-Command cargo-about -ErrorAction SilentlyContinue)) {
     cargo install cargo-about --locked --features cli
@@ -48,6 +48,9 @@ if (-not (Get-Command cargo-about -ErrorAction SilentlyContinue)) {
 }
 cargo about generate --fail -o (Join-Path $dir "THIRD-PARTY-LICENSES.txt") about.hbs
 if ($LASTEXITCODE -ne 0) { throw "cargo about failed" }
+# cargo-about only knows Rust crates.
+Add-Content (Join-Path $dir "THIRD-PARTY-LICENSES.txt") -Encoding UTF8 -Value (@("=" * 80, "MIT License", "", "Used by:",
+    "  - conpty.dll and OpenConsole.exe (https://github.com/microsoft/terminal)", "") + (Get-Content vendor\conpty\LICENSE))
 
 $zip = "$dir.zip"
 Compress-Archive -Path $dir -DestinationPath $zip -Force

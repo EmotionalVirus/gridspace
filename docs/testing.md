@@ -16,8 +16,7 @@ It needs `objdump` (part of MinGW-w64) and Claude Code signed in, with this fold
 accept), or `-LiveFolder` set to a folder it already trusts. `-Full` also needs Codex signed in with gridspace's
 hooks, and spends a few Haiku and Codex prompts of your plan.
 
-Every run uses its own config in `out\`, not yours. It does rewrite the hook files in `%LOCALAPPDATA%\gridspace` to
-point at this build; your installed gridspace writes them back when it next starts.
+Every run uses its own config, board and hook files in `out\`, not yours, so an installed gridspace can stay open.
 
 The program runs on a private Windows desktop (`scripts/hidden_run.py`): nothing shows on your screen and no input
 is taken over. Mouse and keyboard cannot be sent to it there, so the checks use the test-only flags below. Test real

@@ -8,8 +8,9 @@ param([switch]$NoDesktop)
 $ErrorActionPreference = "Stop"
 
 # gridspace-hook.exe reports Claude's status and gridspace-codex.exe connects
-# Codex panes; both must sit next to gridspace.exe.
-$programs = "gridspace.exe", "gridspace-hook.exe", "gridspace-codex.exe"
+# Codex panes; conpty.dll and OpenConsole.exe are the console host the panes use
+# (VENDORED.md). All must sit next to gridspace.exe.
+$programs = "gridspace.exe", "gridspace-hook.exe", "gridspace-codex.exe", "conpty.dll", "OpenConsole.exe"
 $from = $PSScriptRoot
 if (-not (Test-Path (Join-Path $from $programs[0]))) {
     $from = Join-Path (Split-Path -Parent $PSScriptRoot) "target\release"

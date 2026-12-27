@@ -46,6 +46,8 @@ pub struct Pane {
     /// Shell's current folder, from the prompt marker.
     pub cwd: String,
     pub at_prompt: bool,
+    /// Number of the last prompt the shell printed, from the prompt marker.
+    prompt_number: Option<u64>,
     /// Typed as soon as the shell shows its first prompt.
     pub pending_launch: Option<String>,
     /// A board card's prompt, typed once Claude has started (SessionStart).
@@ -205,6 +207,7 @@ impl Pane {
             title: String::new(),
             cwd,
             at_prompt: false,
+            prompt_number: None,
             pending_launch: None,
             pending_prompt: None,
             awaiting_claude: false,
@@ -330,8 +333,14 @@ impl Pane {
         false
     }
 
-    /// The shell printed its prompt (title marker).
-    pub fn back_at_prompt(&mut self, cwd: &str) {
+    /// The shell's prompt marker arrived. Returns false, and changes nothing,
+    /// when it is the last prompt's marker again: PowerShell puts the title back
+    /// after every program, also in the middle of a command.
+    pub fn back_at_prompt(&mut self, number: u64, cwd: &str) -> bool {
+        if self.prompt_number == Some(number) {
+            return false;
+        }
+        self.prompt_number = Some(number);
         self.at_prompt = true;
         self.awaiting_claude = false;
         self.cwd = cwd.to_string();
@@ -343,6 +352,7 @@ impl Pane {
             self.set(Status::Shell);
             self.seen = true;
         }
+        true
     }
 
     /// The user typed into the pane.
@@ -730,6 +740,20 @@ mod tests {
         assert_eq!(card.pane, Some(p.id));
         assert!(!card.codex);
         assert_eq!(card.session.as_deref(), Some("c-1"));
+    }
+
+    #[test]
+    fn a_repeated_prompt_marker_is_not_a_new_prompt() {
+        let mut p = test_pane();
+        assert!(p.back_at_prompt(1, r"C:\work"));
+        p.typed(b"a.exe; b.exe\r");
+        p.apply_hook(&event(r#"{"pane":1,"event":"UserPromptSubmit","prompt":"x"}"#));
+        // a.exe ended: PowerShell puts prompt 1's title back while b.exe still has to run.
+        assert!(!p.back_at_prompt(1, r"C:\work"));
+        assert_eq!((p.status, p.at_prompt), (Status::Working, false));
+        // The whole line is done.
+        assert!(p.back_at_prompt(2, r"C:\other"));
+        assert_eq!((p.status, p.at_prompt, p.cwd.as_str()), (Status::Shell, true, r"C:\other"));
     }
 
     #[test]
