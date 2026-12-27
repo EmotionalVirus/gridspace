@@ -1,6 +1,6 @@
 [package]
 name = "gridspace"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Lightweight Windows workspace for running Claude Code / Codex agents in a pane grid."
 license-file = "LICENSE"
