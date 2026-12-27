@@ -49,7 +49,7 @@ if (-not (Get-Command cargo-about -ErrorAction SilentlyContinue)) {
 cargo about generate --fail -o (Join-Path $dir "THIRD-PARTY-LICENSES.txt") about.hbs
 if ($LASTEXITCODE -ne 0) { throw "cargo about failed" }
 # cargo-about only knows Rust crates.
-Add-Content (Join-Path $dir "THIRD-PARTY-LICENSES.txt") -Encoding UTF8 -Value (@("=" * 80, "MIT License", "", "Used by:",
+Add-Content (Join-Path $dir "THIRD-PARTY-LICENSES.txt") -Encoding UTF8 -Value (@(("=" * 80), "MIT License", "", "Used by:",
     "  - conpty.dll and OpenConsole.exe (https://github.com/microsoft/terminal)", "") + (Get-Content vendor\conpty\LICENSE))
 
 $zip = "$dir.zip"

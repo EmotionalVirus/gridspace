@@ -17,8 +17,11 @@ fn main() {
         let from = Path::new("vendor/conpty").join(name);
         println!("cargo:rerun-if-changed={}", from.display());
         let to = exe_dir.join(name);
+        // Copies it again when somebody deleted it.
+        println!("cargo:rerun-if-changed={}", to.display());
+        let new = std::fs::read(&from).unwrap_or_else(|e| panic!("{}: {e}", from.display()));
         // A running build keeps its copy open, so only a different one is replaced.
-        if std::fs::read(&from).ok() != std::fs::read(&to).ok() {
+        if std::fs::read(&to).ok() != Some(new) {
             std::fs::copy(&from, &to).unwrap_or_else(|e| panic!("{} -> {}: {e}", from.display(), to.display()));
         }
     }

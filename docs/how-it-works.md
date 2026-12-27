@@ -3,7 +3,8 @@
 ## Agent status
 
 At startup gridspace writes `%LOCALAPPDATA%\gridspace\claude-hooks.json` and
-`pane-profile.ps1`. Every pane's PowerShell dot-sources the profile, which:
+`pane-profile.ps1` (with the test flag `--config`, into a `hooks` folder next to that
+config instead). Every pane's PowerShell dot-sources the profile, which:
 
 - wraps `claude` so it starts with `--settings claude-hooks.json`. Those hooks run
   `gridspace-hook.exe` and **merge with your own hooks**; `~/.claude/settings.json` is

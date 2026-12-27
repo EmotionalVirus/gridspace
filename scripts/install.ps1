@@ -25,6 +25,14 @@ if (Get-Process gridspace -ErrorAction SilentlyContinue | Where-Object { $_.Path
     throw "gridspace is running from $exe - close it, then run this again."
 }
 New-Item -ItemType Directory -Force $dir | Out-Null
+# All or nothing: programs of two versions must not end up next to each other.
+foreach ($p in $programs) {
+    $old = Join-Path $dir $p
+    if (Test-Path $old) {
+        try { [IO.File]::Open($old, "Open", "ReadWrite").Close() }
+        catch { throw "$old is still in use - close the programs started from gridspace, then run this again." }
+    }
+}
 foreach ($p in $programs) { Copy-Item (Join-Path $from $p) (Join-Path $dir $p) -Force }
 
 $shell = New-Object -ComObject WScript.Shell

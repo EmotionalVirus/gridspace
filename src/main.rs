@@ -726,7 +726,7 @@ impl App {
             if let Some(cmd) = statusline::user_statusline(&folder, statusline::home_dir().as_deref()) {
                 env.insert(statusline::USER_STATUSLINE_ENV.into(), cmd);
             }
-            args.extend(["-NoExit".to_string(), "-Command".to_string(), format!(". '{}'", h.profile.display())]);
+            args.extend(["-NoExit".to_string(), "-Command".to_string(), format!(". {}", ps_quoted(&h.profile.display().to_string()))]);
         }
         let settings = iced_term::settings::Settings {
             font: self.font(),
@@ -2893,8 +2893,20 @@ fn shift_enter_keys(status: Status) -> &'static str {
     }
 }
 
-/// A dropped file's path as pasted: in double quotes when it has a space or a
-/// character PowerShell would read as syntax (Windows Terminal quotes too).
+/// `text` as a PowerShell single-quoted string. PowerShell takes the curly
+/// single quotes for quotes too, so they are doubled like the straight one.
+fn ps_quoted(text: &str) -> String {
+    let mut quoted = String::from("'");
+    for c in text.chars() {
+        if "'\u{2018}\u{2019}\u{201A}\u{201B}".contains(c) {
+            quoted.push(c);
+        }
+        quoted.push(c);
+    }
+    quoted.push('\'');
+    quoted
+}
+
 /// The line typed into a new pane for a handover: `claude` and its
 /// arguments, quoted for Windows PowerShell 5.1. It passes a `"` inside an
 /// argument to a program unescaped (so `claude.exe` would see it end the
@@ -2907,9 +2919,7 @@ fn claude_command(args: &[String], remote_control: bool) -> String {
         if plain {
             line.push_str(a);
         } else {
-            line.push('\'');
-            line.push_str(&a.replace('\'', "''").replace('"', "\\\""));
-            line.push('\'');
+            line.push_str(&ps_quoted(&a.replace('"', "\\\"")));
         }
     }
     // Append after the prompt so the optional RC name cannot consume it.
@@ -2919,6 +2929,8 @@ fn claude_command(args: &[String], remote_control: bool) -> String {
     line
 }
 
+/// A dropped file's path as pasted: in double quotes when it has a space or a
+/// character PowerShell would read as syntax (Windows Terminal quotes too).
 fn quote_path(path: &std::path::Path) -> String {
     let p = path.display().to_string();
     if p.chars().any(|c| c.is_whitespace() || "&()[]{};,'`$@#".contains(c)) {
@@ -3258,6 +3270,8 @@ mod tests {
         assert_eq!(claude_command(&["Read the note".into()], false), "claude 'Read the note'");
         assert_eq!(claude_command(&[String::new()], true), "claude '' --remote-control");
         assert_eq!(claude_command(&["Read the note".into()], true), "claude 'Read the note' --remote-control");
+        assert_eq!(claude_command(&["It’s ok".into()], false), "claude 'It’’s ok'");
+        assert_eq!(ps_quoted(r"C:\Sam's work\a.ps1"), r"'C:\Sam''s work\a.ps1'");
     }
 
     #[test]

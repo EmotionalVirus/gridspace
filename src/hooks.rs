@@ -182,7 +182,7 @@ function global:claude {
         Select-Object -First 1
     if (-not $real) { Write-Host "gridspace: 'claude' was not found on PATH" -ForegroundColor Red; return }
     $hooks = $env:GRIDSPACE_CLAUDE_SETTINGS
-    if ($hooks -and (Test-Path $hooks) -and ($args.Count -eq 0 -or $global:__gsPlain -notcontains $args[0])) {
+    if ($hooks -and (Test-Path -LiteralPath $hooks) -and ($args.Count -eq 0 -or $global:__gsPlain -notcontains $args[0])) {
         & $real.Source --settings $hooks @args
     } else {
         & $real.Source @args
