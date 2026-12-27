@@ -2943,7 +2943,12 @@ fn native_arg(arg: &str) -> String {
 /// The line typed into a new pane for a handover: `claude` and its arguments.
 fn claude_command(args: &[String], remote_control: bool) -> String {
     let mut line = String::from("claude");
+    let mut add_remote_control = remote_control && !args.iter().any(|arg| config::is_remote_control_arg(arg));
     for a in args {
+        // Behind `--` it would be text, not an option.
+        if a == "--" && std::mem::take(&mut add_remote_control) {
+            line.push_str(" --remote-control");
+        }
         line.push(' ');
         // PowerShell splits a bare `a,b` and `-a.b`, and drops a bare `--`.
         if a.contains(|c: char| c.is_ascii_alphanumeric()) && a.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
@@ -2953,7 +2958,7 @@ fn claude_command(args: &[String], remote_control: bool) -> String {
         }
     }
     // Append after the prompt so the optional RC name cannot consume it.
-    if remote_control && !args.iter().any(|arg| config::is_remote_control_arg(arg)) {
+    if add_remote_control {
         line.push_str(" --remote-control");
     }
     line
@@ -3305,6 +3310,7 @@ mod tests {
         assert_eq!(claude_command(&[String::new()], true), r#"claude '""' --remote-control"#);
         assert_eq!(claude_command(&["Read the note".into()], true), "claude 'Read the note' --remote-control");
         assert_eq!(claude_command(&["It’s ok".into()], false), "claude 'It’’s ok'");
+        assert_eq!(claude_command(&["--".into(), "-draft".into()], true), "claude --remote-control '--' -draft");
     }
 
     /// Each typed form was run in Windows PowerShell 5.1: a program received
