@@ -12,11 +12,11 @@ $ErrorActionPreference = "Stop"
 # (VENDORED.md). All must sit next to gridspace.exe.
 $programs = "gridspace.exe", "gridspace-hook.exe", "gridspace-codex.exe", "conpty.dll", "OpenConsole.exe"
 $from = $PSScriptRoot
-if (-not (Test-Path (Join-Path $from $programs[0]))) {
+if (-not (Test-Path -LiteralPath (Join-Path $from $programs[0]))) {
     $from = Join-Path (Split-Path -Parent $PSScriptRoot) "target\release"
 }
 foreach ($p in $programs) {
-    if (-not (Test-Path (Join-Path $from $p))) { throw "$p not found in $from - build first: cargo build --release" }
+    if (-not (Test-Path -LiteralPath (Join-Path $from $p))) { throw "$p not found in $from - build first: cargo build --release" }
 }
 
 $dir = Join-Path $env:LOCALAPPDATA "Programs\gridspace"
@@ -28,12 +28,12 @@ New-Item -ItemType Directory -Force $dir | Out-Null
 # All or nothing: programs of two versions must not end up next to each other.
 foreach ($p in $programs) {
     $old = Join-Path $dir $p
-    if (Test-Path $old) {
+    if (Test-Path -LiteralPath $old) {
         try { [IO.File]::Open($old, "Open", "ReadWrite").Close() }
-        catch { throw "$old is still in use - close the programs started from gridspace, then run this again." }
+        catch { throw "Cannot replace $old - close the programs started from gridspace, then run this again. $($_.Exception.InnerException.Message)" }
     }
 }
-foreach ($p in $programs) { Copy-Item (Join-Path $from $p) (Join-Path $dir $p) -Force }
+foreach ($p in $programs) { Copy-Item -LiteralPath (Join-Path $from $p) (Join-Path $dir $p) -Force }
 
 $shell = New-Object -ComObject WScript.Shell
 function New-Link([string]$path) {
@@ -47,4 +47,4 @@ function New-Link([string]$path) {
 }
 New-Link (Join-Path ([Environment]::GetFolderPath("Programs")) "gridspace.lnk")
 if (-not $NoDesktop) { New-Link (Join-Path ([Environment]::GetFolderPath("Desktop")) "gridspace.lnk") }
-"installed: $exe ($([math]::Round((Get-Item $exe).Length / 1MB, 1)) MB)"
+"installed: $exe ($([math]::Round((Get-Item -LiteralPath $exe).Length / 1MB, 1)) MB)"

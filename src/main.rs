@@ -726,7 +726,9 @@ impl App {
             if let Some(cmd) = statusline::user_statusline(&folder, statusline::home_dir().as_deref()) {
                 env.insert(statusline::USER_STATUSLINE_ENV.into(), cmd);
             }
-            args.extend(["-NoExit".to_string(), "-Command".to_string(), format!(". {}", ps_quoted(&h.profile.display().to_string()))]);
+            // The path itself would lose a double space on the command line.
+            env.insert("GRIDSPACE_PROFILE".into(), h.profile.display().to_string());
+            args.extend(["-NoExit", "-Command", ". $env:GRIDSPACE_PROFILE"].map(String::from));
         }
         let settings = iced_term::settings::Settings {
             font: self.font(),
@@ -2907,19 +2909,47 @@ fn ps_quoted(text: &str) -> String {
     quoted
 }
 
-/// The line typed into a new pane for a handover: `claude` and its
-/// arguments, quoted for Windows PowerShell 5.1. It passes a `"` inside an
-/// argument to a program unescaped (so `claude.exe` would see it end the
-/// argument): `\"` gets it through as a plain `"`.
+/// `arg` as Windows PowerShell 5.1 must hold it for a program to receive it
+/// unchanged. PowerShell drops an empty argument and escapes nothing: it only
+/// puts quotes around an argument with white space, and not when all of that
+/// is behind an odd number of `"`. A space in front gets the quotes there too.
+fn native_arg(arg: &str) -> String {
+    if arg.is_empty() {
+        return "\"\"".into();
+    }
+    let mut out = String::new();
+    let (mut backslashes, mut odd_quotes, mut quoted) = (0, false, false);
+    for c in arg.chars() {
+        if c == '"' {
+            // Backslashes in front of a `"` count double.
+            out.push_str(&"\\".repeat(backslashes + 1));
+            odd_quotes = !odd_quotes;
+        }
+        quoted |= c.is_whitespace() && !odd_quotes;
+        backslashes = if c == '\\' { backslashes + 1 } else { 0 };
+        out.push(c);
+    }
+    if !quoted && arg.contains(char::is_whitespace) {
+        out.insert(0, ' ');
+        quoted = true;
+    }
+    if quoted {
+        // In front of PowerShell's closing `"`.
+        out.push_str(&"\\".repeat(backslashes));
+    }
+    out
+}
+
+/// The line typed into a new pane for a handover: `claude` and its arguments.
 fn claude_command(args: &[String], remote_control: bool) -> String {
     let mut line = String::from("claude");
     for a in args {
         line.push(' ');
-        let plain = !a.is_empty() && a.chars().all(|c| c.is_ascii_alphanumeric() || "-_.:/\\=,".contains(c));
-        if plain {
+        // PowerShell splits a bare `a,b` and `-a.b`.
+        if !a.is_empty() && a.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
             line.push_str(a);
         } else {
-            line.push_str(&ps_quoted(&a.replace('"', "\\\"")));
+            line.push_str(&ps_quoted(&native_arg(a)));
         }
     }
     // Append after the prompt so the optional RC name cannot consume it.
@@ -3268,10 +3298,29 @@ mod tests {
         );
         assert_eq!(claude_command(&[], true), "claude --remote-control");
         assert_eq!(claude_command(&["Read the note".into()], false), "claude 'Read the note'");
-        assert_eq!(claude_command(&[String::new()], true), "claude '' --remote-control");
+        assert_eq!(claude_command(&[String::new()], true), r#"claude '""' --remote-control"#);
         assert_eq!(claude_command(&["Read the note".into()], true), "claude 'Read the note' --remote-control");
         assert_eq!(claude_command(&["It’s ok".into()], false), "claude 'It’’s ok'");
-        assert_eq!(ps_quoted(r"C:\Sam's work\a.ps1"), r"'C:\Sam''s work\a.ps1'");
+    }
+
+    /// Each typed form was run in Windows PowerShell 5.1: a program received
+    /// the argument on the left (with the space in front where one was added).
+    #[test]
+    fn handover_arguments_survive_powershell() {
+        for (arg, typed) in [
+            (r"C:\work items\", r"'C:\work items\\'"),
+            (r"C:\work\", r"'C:\work\'"),
+            (r#"a\"b"#, r#"'a\\\"b'"#),
+            (r#"a\\"b c"#, r#"' a\\\\\"b c'"#),
+            (r#""two words""#, r#"' \"two words\"'"#),
+            (r#"say "two words" now"#, r#"'say \"two words\" now'"#),
+            (r#"a "b\" c\"#, r#"'a \"b\\\" c\\'"#),
+            ("two\nlines", "'two\nlines'"),
+            ("a,b", "'a,b'"),
+            ("-x=1.5", "'-x=1.5'"),
+        ] {
+            assert_eq!(claude_command(&[arg.into()], false), format!("claude {typed}"));
+        }
     }
 
     #[test]
