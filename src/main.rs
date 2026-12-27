@@ -2910,12 +2910,12 @@ fn ps_quoted(text: &str) -> String {
 }
 
 /// `arg` as Windows PowerShell 5.1 must hold it for a program to receive it
-/// unchanged. PowerShell drops an empty argument and escapes nothing: it only
+/// unchanged. PowerShell drops an empty argument and `--%`, and escapes nothing: it only
 /// puts quotes around an argument with white space, and not when all of that
 /// is behind an odd number of `"`. A space in front gets the quotes there too.
 fn native_arg(arg: &str) -> String {
-    if arg.is_empty() {
-        return "\"\"".into();
+    if matches!(arg, "" | "--%") {
+        return format!("\"{arg}\"");
     }
     let mut out = String::new();
     let (mut backslashes, mut odd_quotes, mut quoted) = (0, false, false);
@@ -2945,8 +2945,8 @@ fn claude_command(args: &[String], remote_control: bool) -> String {
     let mut line = String::from("claude");
     for a in args {
         line.push(' ');
-        // PowerShell splits a bare `a,b` and `-a.b`.
-        if !a.is_empty() && a.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
+        // PowerShell splits a bare `a,b` and `-a.b`, and drops a bare `--`.
+        if a.contains(|c: char| c.is_ascii_alphanumeric()) && a.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
             line.push_str(a);
         } else {
             line.push_str(&ps_quoted(&native_arg(a)));
@@ -3282,6 +3282,10 @@ mod tests {
             pane_launch_line("claude --remote-control --resume s1"),
             r#"claude --remote-control "$env:GRIDSPACE_PANE_NAME" --resume s1"#
         );
+        assert_eq!(
+            pane_launch_line(&claude_command(&["--remote-control".into(), "--model=haiku".into()], true)),
+            r#"claude --remote-control "$env:GRIDSPACE_PANE_NAME" '--model=haiku'"#
+        );
         for cmd in ["claude --remote-control 'My chat'", "claude --remote-control=Mine", "echo --remote-control", "codex --no-daemon"] {
             assert_eq!(pane_launch_line(cmd), cmd);
         }
@@ -3318,6 +3322,8 @@ mod tests {
             ("two\nlines", "'two\nlines'"),
             ("a,b", "'a,b'"),
             ("-x=1.5", "'-x=1.5'"),
+            ("--", "'--'"),
+            ("--%", "'\"--%\"'"),
         ] {
             assert_eq!(claude_command(&[arg.into()], false), format!("claude {typed}"));
         }

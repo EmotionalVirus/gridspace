@@ -32,7 +32,7 @@ pub fn with_launch_flags(mut command: String, remote_control: bool) -> String {
 pub fn split_unnamed_remote_control(command: &str) -> Option<(&str, &str)> {
     command
         .rsplit_once(" --remote-control")
-        .filter(|(_, after)| after.trim().is_empty() || after.starts_with(" --"))
+        .filter(|(_, after)| after.trim().is_empty() || after.starts_with(" --") || after.starts_with(" '--"))
 }
 
 /// Undoes what `with_launch_flags` adds; a named session stays as written.
