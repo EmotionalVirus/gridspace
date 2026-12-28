@@ -134,6 +134,12 @@ Add-Result "theme + folded sidebar" $ok "Light pane $inPane, x=60 $nearSide, sid
 $d = Invoke-Hidden "check_close" @("--auto", "none", "--churn", "11", "--close-stall", "300", "--shot-after", "15000") 1
 Add-Result "closing panes keeps the app" ($d -match "churn: 6 panes closed") "$(($d -split "`n") | Select-String '^churn:' | Select-Object -First 1)$(if (-not $d) { 'app gone: no dump' })"
 
+# A chat outside gridspace sends OpenPane with pane 0. Those messages used to go
+# to the Codex router, which dropped them. `claude --version` costs no prompt.
+$exec = "0=`$c=[IO.Pipes.NamedPipeClientStream]::new('.', `$env:GRIDSPACE_PIPE.Substring(9), 'Out'); `$c.Connect(3000); `$w=[IO.StreamWriter]::new(`$c); `$w.WriteLine((@{pane=0; event='OpenPane'; args=@('--version')} | ConvertTo-Json -Compress)); `$w.Dispose()"
+$d = Invoke-Hidden "check_open_pane" @("--auto", "none", "--exec", $exec, "--exec-delay", "4000", "--shot-after", "14000") 1
+Add-Result "OpenPane from outside a pane" ($d -match "handover panes opened: 1 \| panes open: 2") "$(($d -split "`n") | Select-String '^handover' | Select-Object -First 1)"
+
 # Rows that fill the pane's width stay separate rows when the pane gets wider.
 # Windows' own console host drops the line break after such a row when the row
 # below it was drawn first, as Claude does all the time, so the two were glued

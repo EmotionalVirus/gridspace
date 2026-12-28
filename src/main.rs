@@ -1506,7 +1506,9 @@ impl App {
                 }
             }
             Msg::Hook(ev) => {
-                let ev = if ev.pane == 0 || ev.event.starts_with("Codex") {
+                // Pane 0 is Codex's shared server, except for "OpenPane": a chat
+                // that runs outside gridspace has no pane to open one next to.
+                let ev = if (ev.pane == 0 && ev.event != "OpenPane") || ev.event.starts_with("Codex") {
                     let Some(routed) = self.codex.route(ev) else { return Task::none() };
                     // The server may report the same approval through both
                     // the permission hook and the TUI. Alert the user once.

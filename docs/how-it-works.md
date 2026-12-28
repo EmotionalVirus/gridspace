@@ -102,8 +102,8 @@ JSON object per line:
 {"event": "ClosePane", "pane": 3}
 ```
 
-`OpenPane` splits the given pane and runs `claude` with `args` in the new half. `ClosePane` closes a pane and
-everything in it. A chat can use the two to hand its work to a fresh chat that takes over its tile.
+`OpenPane` splits the given pane and runs `claude` with `args` in the new half. With `"pane": 0` (a program outside
+gridspace) it splits the focused pane. `ClosePane` closes a pane and everything in it. A chat can use the two to hand its work to a fresh chat that takes over its tile.
 
 ## Rendering
 
